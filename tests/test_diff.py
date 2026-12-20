@@ -129,6 +129,24 @@ def test_churn_empty_common_equal_sets_is_zero() -> None:
     assert diff_snapshots(old, new).per_query["q"].churn == 0.0
 
 
+def test_two_empty_top_k_lists_are_a_clean_no_change() -> None:
+    """Two empty result lists are not a crash and not a regression."""
+    from retrieval_diff.budget import RegressionBudget, evaluate_budget
+    from retrieval_diff.report import render_markdown, render_terminal
+
+    old = make_snapshot({"q": []}, k=3)
+    new = make_snapshot({"q": []}, k=3)
+    diff = diff_snapshots(old, new)
+    query_diff = diff.per_query["q"]
+    assert query_diff.churn == 0.0
+    assert query_diff.kinds == {}
+    markdown = render_markdown(diff)
+    terminal = render_terminal(diff)
+    assert "No changes." in markdown
+    assert "no changes" in terminal
+    assert evaluate_budget(diff, RegressionBudget()).passed
+
+
 def test_churn_empty_common_full_replacement_is_one() -> None:
     """When top-K is fully replaced (no overlap), churn is 1.0."""
     old = make_snapshot({"q": [("a", 0.9), ("b", 0.8)]}, k=2)

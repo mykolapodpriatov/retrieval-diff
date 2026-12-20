@@ -110,6 +110,9 @@ def _query_table(query: str, qd: QueryDiff) -> Table:
     table.add_column("change")
     table.add_column("Δrank", justify="right")
     table.add_column("Δscore", justify="right")
+    if not qd.kinds:
+        table.add_row("", "no changes", "", "")
+        return table
     for cid in sorted(qd.kinds):
         kinds = qd.kinds[cid]
         style = _KIND_STYLE[_primary_kind(kinds)]
@@ -227,6 +230,10 @@ def render_markdown(diff: SnapshotDiff) -> str:
         qd = diff.per_query[query]
         lines.append(f"### `{query}` (churn = {qd.churn:.4f})")
         lines.append("")
+        if not qd.kinds:
+            lines.append("No changes.")
+            lines.append("")
+            continue
         lines.append("| chunk | change | Δrank | Δscore |")
         lines.append("| --- | --- | --- | --- |")
         for cid in sorted(qd.kinds):
