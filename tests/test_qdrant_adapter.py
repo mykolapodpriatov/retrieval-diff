@@ -42,17 +42,18 @@ def _collection(
         collection_name=name,
         vectors_config=models.VectorParams(size=2, distance=distance),
     )
-    client.upsert(
-        collection_name=name,
-        points=[
-            models.PointStruct(
-                id=index + 1,
-                vector=list(vector),
-                payload={id_field: chunk_id} if id_field else None,
-            )
-            for index, (chunk_id, vector) in enumerate(zip(ids, vectors, strict=True))
-        ],
-    )
+    points = [
+        models.PointStruct(
+            id=index + 1,
+            vector=list(vector),
+            payload={id_field: chunk_id} if id_field else None,
+        )
+        for index, (chunk_id, vector) in enumerate(zip(ids, vectors, strict=True))
+    ]
+    # A current qdrant-client rejects an upsert with no points. An empty
+    # collection is created and left empty.
+    if points:
+        client.upsert(collection_name=name, points=points)
     return client, name
 
 
